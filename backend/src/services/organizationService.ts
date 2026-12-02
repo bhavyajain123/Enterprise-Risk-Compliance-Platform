@@ -1,0 +1,111 @@
+
+import mongoose from "mongoose";
+import Organization from "../models/Organization.js";
+import AppError from "../utils/AppError.js";
+import OrganizationMember from "../models/OrganizationMember.js";
+
+interface CreateOrganizationInput {name: string;industry: string;website?: string;createdBy: string;}
+
+interface UpdateOrganizationInput {name?: string;industry?: string;
+  website?: string;
+  status?: "active" | "inactive";
+}
+
+const generateSlug = (name: string) =>
+  name
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+
+export const createOrganization = async (
+  data: CreateOrganizationInput
+) => {
+  const slug = generateSlug(data.name);
+
+  const existing = await Organization.findOne({ slug });
+
+  if (existing) {
+    throw new AppError(
+      "An organization with this name already exists",
+      409
+    );
+  }
+
+  const organization = await Organization.create({
+    name: data.name,
+    slug,
+    industry: data.industry,
+    website: data.website ?? null,
+    createdBy: new mongoose.Types.ObjectId(data.createdBy)
+  });
+
+  
+  await OrganizationMember.create({
+    organization: organization._id,
+    user: data.createdBy,
+    role: "owner",
+    status: "active",
+    addedBy: data.createdBy
+  });
+
+  return organization;
+};
+
+
+
+
+export const getAllOrganizations = async () => {
+  return Organization.find()
+    .populate("createdBy", "name email role")
+    .sort({ createdAt: -1 });
+};
+
+export const getOrganizationById = async (id: string) => {
+  if (!mongoose.isValidObjectId(id)) {
+    throw new AppError("Invalid organization ID", 400);
+  }
+
+  const organization = await Organization.findById(id)
+    .populate("createdBy", "name email role");
+
+  if (!organization) {
+    throw new AppError("Organization not found", 404);
+  }
+
+  return organization;
+};
+
+export const updateOrganization = async (id: string,data: UpdateOrganizationInput) => {
+  if (!mongoose.isValidObjectId(id)) {
+    throw new AppError("Invalid organization ID", 400);
+  }
+
+  const updateData: UpdateOrganizationInput & { slug?: string;} = { ...data };
+
+  if (data.name) {const newSlug = generateSlug(data.name);
+
+    const duplicate = await Organization.findOne({slug: newSlug,_id: { $ne: id }});
+    if (duplicate) {
+      throw new AppError( "Another organization already uses this name",409);
+    }
+
+    updateData.slug = newSlug;
+  }
+
+  const organization = await Organization.findByIdAndUpdate(
+    id,
+    updateData,
+    {
+      new: true,
+      runValidators: true
+    }
+  );
+
+  if (!organization) {
+    throw new AppError("Organization not found", 404);
+  }
+
+  return organization;
+};

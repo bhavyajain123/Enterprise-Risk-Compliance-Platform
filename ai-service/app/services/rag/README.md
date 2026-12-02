@@ -1,0 +1,1 @@
+RAG components: parser → chunker → embedding model → Chroma persistent store → retrieval → source-labelled prompt → LLM generation. Tenant filters and user authorization must be added at the trusted gateway before multi-tenant deployment.

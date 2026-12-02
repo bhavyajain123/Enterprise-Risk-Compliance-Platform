@@ -1,0 +1,6 @@
+services:
+  ercip-ai:
+    build: .
+    env_file: .env
+    ports: ["8001:8001"]
+    volumes: ["./data:/app/data", "./artifacts:/app/artifacts"]
