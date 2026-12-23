@@ -37,6 +37,8 @@ api.interceptors.response.use(
       error.message ||
       "Something went wrong";
 
-    return Promise.reject(new Error(message));
+    return Promise.reject(
+      Object.assign(new Error(message), { status: error?.response?.status })
+    );
   }
 );

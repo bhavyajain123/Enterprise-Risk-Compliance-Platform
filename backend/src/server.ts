@@ -7,15 +7,18 @@ import {startBackgroundJobs,stopBackgroundJobs} from "./jobs/index.js";
 import "dotenv/config";
 const startServer = async (): Promise<void> =>{
   try {await connectDB(); 
-    await redis.ping();
-
-    console.log("Redis connected successfully");
-    startBackgroundJobs();
-
     const server = app.listen(env.port, () => {
       console.log(`Server running on port ${env.port}`);
       console.log("Environment configuration loaded successfully");
     });
+
+    // Redis is only a cache and a lock for background jobs, so the API must
+    // not wait for it. Jobs start once Redis is ready.
+    if (redis.status === "ready") {
+      startBackgroundJobs();
+    } else {
+      redis.once("ready", () => startBackgroundJobs());
+    }
 
     const shutdown = (signal: string) => {
       console.log(`${signal} received. Closing server...`);
@@ -26,7 +29,7 @@ const startServer = async (): Promise<void> =>{
           import("mongoose").then(({ default: mongoose }) =>
             mongoose.disconnect()
           ),
-          redis.quit()
+          redis.quit().catch(() => redis.disconnect())
         ]);
 
         console.log("Server, database and Redis connections closed");
