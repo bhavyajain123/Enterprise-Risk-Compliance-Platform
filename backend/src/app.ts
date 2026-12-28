@@ -26,6 +26,8 @@ import reportRoutes from "./routes/reportRoutes.js";
 import incidentRoutes from "./routes/incidentRoutes.js";
 
 const app = express();
+// Render sits behind a proxy. Without this, all visitors share one rate limit.
+app.set("trust proxy", 1);
 app.disable("x-powered-by");
 app.use(helmet());
 app.use(corsMiddleware);

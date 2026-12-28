@@ -40,7 +40,7 @@ const env = {
   aiServiceApiKey: result.data.AI_SERVICE_API_KEY,
   corsOrigins: result.data.CORS_ORIGIN
     .split(",")
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
     .filter(Boolean)
 };
 
