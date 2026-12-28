@@ -1,13 +1,19 @@
 
 import cors from "cors";
 import env from "./environment.js";
+// Every Vercel deployment gets its own URL; accept all of this account's.
+const vercelDeployment =
+  /^https:\/\/[a-z0-9-]+-bhavy1907-7852s-projects\.vercel\.app$/;
+
 const corsOptions: cors.CorsOptions =
 {
 origin: (origin, callback) => {
-  console.log("Incoming Origin:", origin);
-  console.log("Allowed Origins:", env.corsOrigins);
-
-  if (!origin || env.corsOrigins.includes(origin)) {
+  if (
+    !origin ||
+    origin === "https://ercp-frontend.vercel.app" ||
+    env.corsOrigins.includes(origin) ||
+    vercelDeployment.test(origin)
+  ) {
     return callback(null, true);
   }
 
