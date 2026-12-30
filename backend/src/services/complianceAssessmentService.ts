@@ -64,7 +64,7 @@ const verifyControlAccess = async (
     organization: framework.organization,
     user: userId,
     status: "active",
-    role: { $in: ["owner", "admin", "manager"] }
+    role: { $in: ["owner", "admin", "manager", "employee"] }
   });
 
   if (session) {

@@ -31,6 +31,25 @@ const verifyOrganizationAdmin = async (organizationId: string,actorId: string) =
   return membership;
 };
 
+// Any active member can see who is in the organization. Changing members
+// still needs an owner or admin.
+const verifyOrganizationMember = async (organizationId: string,actorId: string) => {
+  if (
+    !mongoose.isValidObjectId(organizationId) ||
+    !mongoose.isValidObjectId(actorId)
+  ) {throw new AppError("Invalid ID supplied", 400);}
+
+  const membership = await OrganizationMember.exists({
+    organization: organizationId,
+    user: actorId,
+    status: "active"
+  });
+
+  if (!membership) {
+    throw new AppError("You are not an active member of this organization",403);
+  }
+};
+
 export const addOrganizationMember = async (data: AddMemberInput,actorId: string) => {
   await verifyOrganizationAdmin(data.organizationId, actorId);
 
@@ -69,7 +88,7 @@ export const getOrganizationMembers = async (
   organizationId: string,
   actorId: string
 ) => {
-  await verifyOrganizationAdmin(organizationId, actorId);
+  await verifyOrganizationMember(organizationId, actorId);
 
   const organization = await Organization.findById(organizationId);
 
@@ -91,7 +110,7 @@ export const getOrganizationMemberById = async (
   memberId: string,
   actorId: string
 ) => {
-  await verifyOrganizationAdmin(organizationId, actorId);
+  await verifyOrganizationMember(organizationId, actorId);
 
   if (!mongoose.isValidObjectId(memberId)) {
     throw new AppError("Invalid member ID", 400);

@@ -70,7 +70,7 @@ router.get(
 
 router.put(
   "/:organizationId/incidents/:id",
-  allowIncidentRoles("owner", "admin", "manager"),
+  allowIncidentRoles("owner", "admin", "manager", "employee"),
   validateParams(idParamsSchema),
   validateRequest(updateIncidentSchema),
   updateIncident
@@ -78,7 +78,7 @@ router.put(
 
 router.patch(
   "/:organizationId/incidents/:id/assign",
-  allowIncidentRoles("owner", "admin", "manager"),
+  allowIncidentRoles("owner", "admin", "manager", "employee"),
   validateParams(idParamsSchema),
   validateRequest(assignIncidentSchema),
   assignIncident
@@ -87,7 +87,7 @@ router.patch(
 
 router.patch(
   "/:organizationId/incidents/:id/status",
-  allowIncidentRoles("owner", "admin", "manager"),
+  allowIncidentRoles("owner", "admin", "manager", "employee"),
   validateParams(idParamsSchema),
   validateRequest(updateIncidentStatusSchema),
   changeIncidentStatus

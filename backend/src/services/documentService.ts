@@ -93,7 +93,7 @@ const verifyDocumentManager = async (
     session
   );
 
-  if (!["owner", "admin", "manager"].includes(membership.role)) {
+  if (!["owner", "admin", "manager", "employee"].includes(membership.role)) {
     throw new AppError(
       "You do not have permission to manage documents",
       403

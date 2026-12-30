@@ -28,7 +28,7 @@ const verifyOrganizationAccess = async (organizationId: string,userId: string) =
     organization: organizationId,
     user: userId,
     status: "active",
-    role: { $in: ["owner", "admin", "manager"] }
+    role: { $in: ["owner", "admin", "manager", "employee"] }
   });
 
   if (!membership) {

@@ -26,14 +26,14 @@ router.get("/:organizationId/audits/:id",
   getAuditById
 );
 router.post("/:organizationId/audits",
-  allowRoles("admin", "manager"),
+  allowRoles("admin", "manager", "employee"),
   validateRequest(createAuditSchema),
   createAudit
 );
 
 router.put(
   "/:organizationId/audits/:id",
-  allowRoles("admin", "manager"),
+  allowRoles("admin", "manager", "employee"),
   validateParams(idParamsSchema),
   validateRequest(updateAuditSchema),
   updateAudit
