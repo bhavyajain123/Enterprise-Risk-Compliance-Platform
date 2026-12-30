@@ -21,9 +21,10 @@ import {idParamsSchema} from "../validations/commonValidation.js";
 
 const router = express.Router();
 
-router.use(protect, allowRoles("admin"));
+router.use(protect);
 
 router.post("/",
+  allowRoles("admin"),
   validateRequest(createOrganizationSchema),
   createOrganization
 );
@@ -38,6 +39,7 @@ router.get(
 
 router.put(
   "/:id",
+  allowRoles("admin"),
   validateParams(idParamsSchema),
   validateRequest(updateOrganizationSchema),
   updateOrganization
@@ -50,6 +52,7 @@ router.get(
 
 router.patch(
   "/:id/settings",
+  allowRoles("admin"),
   validateParams(idParamsSchema),
   updateOrganizationSettings
 );

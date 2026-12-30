@@ -38,14 +38,14 @@ router.get(
 
 router.post(
   "/:organizationId/compliance",
-  allowOrganizationRoles("owner", "admin", "manager"),
+  allowOrganizationRoles("owner", "admin", "manager", "employee"),
   validateRequest(createComplianceSchema),
   createCompliance
 );
 
 router.put(
   "/:organizationId/compliance/:id",
-  allowOrganizationRoles("owner", "admin", "manager"),
+  allowOrganizationRoles("owner", "admin", "manager", "employee"),
   validateParams(idParamsSchema),
   validateRequest(updateComplianceSchema),
   updateCompliance

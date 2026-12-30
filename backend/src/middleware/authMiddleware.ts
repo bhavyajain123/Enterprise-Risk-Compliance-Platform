@@ -2,6 +2,19 @@
 import type {Request, Response, NextFunction} from "express";
 import {firebaseAuth} from "../config/firebase.js";
 import User from "../models/User.js";
+import {joinActiveOrganizations} from "../services/organizationService.js";
+
+const JOIN_CHECK_MS = 60 * 1000;
+const lastJoinCheck = new Map<string, number>();
+
+// Runs at most once a minute per user, so normal requests stay fast.
+const ensureMemberships = async (userId: string) => {
+  const now = Date.now();
+  if (now - (lastJoinCheck.get(userId) ?? 0) < JOIN_CHECK_MS) return;
+
+  await joinActiveOrganizations(userId);
+  lastJoinCheck.set(userId, now);
+};
 
 export const protect = async (
   req: Request,
@@ -68,6 +81,8 @@ export const protect = async (
 
     res.locals.userId = user._id.toString();
     res.locals.userRole = user.role;
+
+    await ensureMemberships(res.locals.userId);
 
     return next();
   } catch (error) {

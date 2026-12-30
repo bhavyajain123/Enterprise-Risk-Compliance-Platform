@@ -56,6 +56,36 @@ export const createOrganization = async (
 
 
 
+// Every signed-in user belongs to every active organization. Members who were
+// already added keep their role, and suspended members stay suspended.
+export const joinActiveOrganizations = async (userId: string) => {
+  const organizations = await Organization.find({ status: "active" }).select("_id");
+
+  if (organizations.length === 0) return;
+
+  try {
+    await OrganizationMember.bulkWrite(
+      organizations.map((organization) => ({
+        updateOne: {
+          filter: { organization: organization._id, user: new mongoose.Types.ObjectId(userId) },
+          update: {
+            $setOnInsert: {
+              role: "employee" as const,
+              status: "active" as const,
+              addedBy: new mongoose.Types.ObjectId(userId)
+            }
+          },
+          upsert: true
+        }
+      })),
+      { ordered: false }
+    );
+  } catch (error) {
+    // Two requests added the same membership at once: it exists.
+    if ((error as { code?: number }).code !== 11000) throw error;
+  }
+};
+
 export const getAllOrganizations = async () => {
   return Organization.find()
     .populate("createdBy", "name email role")

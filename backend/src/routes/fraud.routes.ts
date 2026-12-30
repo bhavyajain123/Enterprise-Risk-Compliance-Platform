@@ -137,7 +137,7 @@ router.get(
 router.put(
   "/:organizationId/:fraudId",
   organizationAccess,
-  allowOrganizationRoles("admin", "owner", "manager"),
+  allowOrganizationRoles("admin", "owner", "manager", "employee"),
   validateRequest(updateFraudSchema),
   updateFraud
 );

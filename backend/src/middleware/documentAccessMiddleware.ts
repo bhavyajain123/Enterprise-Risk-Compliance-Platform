@@ -12,7 +12,7 @@ export const requireDocumentUploadAccess = async (req: Request,res: Response,nex
       return res.status(400).json({success: false,message: "Invalid organization ID"});
     }
 
-    const membership = await OrganizationMember.findOne({organization: organizationId,user: userId,status: "active",role: { $in: ["owner", "admin", "manager"] }});
+    const membership = await OrganizationMember.findOne({organization: organizationId,user: userId,status: "active",role: { $in: ["owner", "admin", "manager", "employee"] }});
 
     if (!membership) {return res.status(403).json({success: false,message: "You cannot upload documents to this organization"});}
 

@@ -42,14 +42,14 @@ router.get(
 
 router.post(
   "/:organizationId/risks",
-  allowOrganizationRoles("owner", "admin", "manager"),
+  allowOrganizationRoles("owner", "admin", "manager", "employee"),
   validateRequest(createRiskSchema),
   createRisk
 );
 
 router.put(
   "/:organizationId/risks/:id",
-  allowOrganizationRoles("owner", "admin", "manager"),
+  allowOrganizationRoles("owner", "admin", "manager", "employee"),
   validateParams(idParamsSchema),
   validateRequest(updateRiskSchema),
   updateRisk

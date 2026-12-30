@@ -12,7 +12,7 @@ import { validateParams } from "../middleware/validateParams.js";
 import { idParamsSchema } from "../validations/commonValidation.js";
 
 const router = express.Router();
-router.use(protect, allowRoles("admin"));
+router.use(protect, allowRoles("admin", "manager", "employee"));
 router.get("/", getAllAuditLogs);
 router.get("/integrity", verifyAuditLogIntegrity);
 router.get(

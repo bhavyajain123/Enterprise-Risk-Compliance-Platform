@@ -44,14 +44,14 @@ router.get(
 
 router.post(
   "/:organizationId/audit-findings",
-  allowRoles("admin", "manager"),
+  allowRoles("admin", "manager", "employee"),
   validateRequest(createFindingSchema),
   createFinding
 );
 
 router.put(
   "/:organizationId/audit-findings/:id",
-  allowRoles("admin", "manager"),
+  allowRoles("admin", "manager", "employee"),
   validateParams(idParamsSchema),
   validateRequest(updateFindingSchema),
   updateFinding
@@ -65,14 +65,14 @@ router.delete(
 );
 router.post(
   "/:organizationId/audit-findings/:id/evidence/:documentId",
-  allowRoles("admin", "manager"),
+  allowRoles("admin", "manager", "employee"),
   validateParams(idParamsSchema),
   attachFindingEvidence
 );
 
 router.delete(
   "/:organizationId/audit-findings/:id/evidence/:documentId",
-  allowRoles("admin", "manager"),
+  allowRoles("admin", "manager", "employee"),
   validateParams(idParamsSchema),
   detachFindingEvidence
 );
